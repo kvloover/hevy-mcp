@@ -152,6 +152,11 @@ jobs:
         run: pnpm run check:changeset
 
       - name: Build package before Node 24 validation
+        # Run even when an earlier step (commitlint, changeset check) failed:
+        # the validation graph below still runs on !cancelled(), and without
+        # dist/ its integration tests fail with misleading module-not-found
+        # errors that hide the real failure.
+        if: ${{ !cancelled() }}
         run: npx nx run repository:build
 
       - name: Run Node 24 validation graph
